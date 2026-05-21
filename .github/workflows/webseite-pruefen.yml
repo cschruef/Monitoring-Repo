@@ -1,0 +1,29 @@
+name: Webseite prüfen
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Welche URL prüfen?"
+        required: true
+        default: "https://github.com/cschruef/"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: HTTP-Status holen
+        env:
+          URL: ${{ inputs.url || 'https://github.com/cschruef/' }}
+        run: |
+          echo "Prüfe $URL"
+          STATUS=$(curl --silent --location --max-time 10 \
+                        --output /dev/null --write-out "%{http_code}" "$URL")
+          echo "HTTP-Status: $STATUS"
+          if [ "$STATUS" != "200" ]; then
+            echo "FEHLER: Erwartet 200, bekommen $STATUS"
+            exit 1
+          fi
+          echo "Webseite ist erreichbar."
